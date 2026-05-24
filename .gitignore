@@ -1,0 +1,71 @@
+# AvePro — .gitignore
+
+# Variáveis de ambiente (NUNCA versionar)
+config/.env
+*.env
+.env.*
+!.env.example
+
+# Memória dos agentes (dados locais)
+memory/episodic/
+memory/procedural/
+memory/semantic/
+
+# Dados sensíveis
+data/leads/
+data/campaigns/*.json
+!data/campaigns/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+
+# Logs
+*.log
+logs/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker
+infrastructure/docker/.env
+
+# Obsidian (workspace local)
+obsidian/.obsidian/workspace.json
+obsidian/.obsidian/workspace-mobile.json
+obsidian/.trash/
+__pycache__/
+*.pyc
+*.pyo
+config/ig_session.json
+*.db
+logs/

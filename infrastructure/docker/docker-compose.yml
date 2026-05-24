@@ -1,0 +1,84 @@
+version: "3.9"
+
+# AvePro — Docker Compose Real
+# Testado com Docker Desktop e Docker Engine Linux
+#
+# Uso:
+#   docker-compose up -d           → sobe todos os serviços
+#   docker-compose logs -f         → ver logs em tempo real
+#   docker-compose down            → para todos os serviços
+#
+# Antes de rodar: copie config/.env.example para config/.env e preencha
+
+services:
+
+  # ─────────────────────────────────────────────────────
+  # Orquestrador Central AvePro (24/7)
+  # ─────────────────────────────────────────────────────
+  orchestrator:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+    image: avepro:latest
+    container_name: avepro-orchestrator
+    restart: unless-stopped
+    env_file:
+      - ../../config/.env
+    volumes:
+      - ../../memory:/app/memory          # memória persistente (SQLite)
+      - ../../data:/app/data              # dados de campanhas
+      - ../../config:/app/config          # configs e sessões
+      - ../../logs:/app/logs              # logs
+      - ../../skills:/app/skills          # skills carregadas
+    depends_on:
+      - redis
+    networks:
+      - avepro-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # ─────────────────────────────────────────────────────
+  # Cache Redis (fila de tarefas, rate limiting)
+  # ─────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: avepro-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - avepro-redis-data:/data
+    networks:
+      - avepro-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ─────────────────────────────────────────────────────
+  # Monitoramento de Logs (Grafana Loki stack opcional)
+  # Comente esta seção se não quiser monitoramento
+  # ─────────────────────────────────────────────────────
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: avepro-grafana
+  #   restart: unless-stopped
+  #   ports:
+  #     - "3000:3000"
+  #   volumes:
+  #     - avepro-grafana-data:/var/lib/grafana
+  #   networks:
+  #     - avepro-net
+
+volumes:
+  avepro-redis-data:
+    driver: local
+  # avepro-grafana-data:
+  #   driver: local
+
+networks:
+  avepro-net:
+    driver: bridge
